@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quiz TKP</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f172a;font-family:sans-serif;min-height:100vh}
+#app{display:flex;justify-content:center;padding:1.5rem 1rem;min-height:100vh}
+.card{background:#111827;border:1px solid #1e293b;border-radius:1.25rem;padding:1.75rem;width:100%;max-width:520px;align-self:flex-start;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card-center{align-self:center;max-width:400px;text-align:center}
+h1{color:#f8fafc;font-family:Georgia,serif;font-size:1.7rem;margin-bottom:.3rem}
+h2{color:#f8fafc;font-family:Georgia,serif;margin:.25rem 0 .1rem}
+.sub{color:#64748b;font-size:.82rem;margin-bottom:2rem}
+input{width:100%;background:#1e293b;border:1.5px solid #334155;border-radius:.75rem;padding:.85rem 1rem;color:#f8fafc;font-size:1rem;margin-bottom:.75rem;font-family:sans-serif;outline:none}
+input:focus{border-color:#6366f1}
+.btn{border:none;border-radius:.75rem;padding:.8rem 1rem;font-weight:700;font-size:.9rem;cursor:pointer;font-family:sans-serif;width:100%;margin-bottom:.5rem}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.btn-secondary{background:#1e293b;color:#94a3b8;border:1px solid #334155}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:.6rem}
+.row .btn{width:auto;flex:1;margin:0}
+.progress-wrap{background:#1e293b;border-radius:1rem;height:5px;overflow:hidden;margin-bottom:.3rem}
+.progress-bar{height:100%;border-radius:1rem;transition:width .3s,background .3s}
+.prog-label{display:flex;justify-content:space-between;font-size:.68rem;color:#475569;margin-bottom:1rem}
+.timer-ring{width:40px;height:40px;border-radius:50%;border:3px solid;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;transition:all .3s;flex-shrink:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.badge{display:inline-block;border-radius:2rem;padding:.2rem .75rem;font-size:.68rem;font-weight:700;text-transform:uppercase;margin-bottom:.75rem}
+.question{font-size:.975rem;color:#e2e8f0;line-height:1.7;margin-bottom:1rem}
+.feedback{border-radius:.75rem;padding:.6rem 1rem;margin-bottom:.85rem;font-size:.875rem;font-weight:700}
+.options{display:flex;flex-direction:column;gap:.5rem}
+.opt-btn{display:flex;align-items:center;text-align:left;border:1.5px solid #334155;border-radius:.75rem;padding:.65rem 1rem;cursor:pointer;font-size:.875rem;background:#1e293b;color:#cbd5e1;font-family:sans-serif;transition:all .15s;width:100%}
+.opt-btn:hover:not(:disabled){background:#1e293b;border-color:#6366f1;color:#a5b4fc}
+.opt-label{font-weight:700;margin-right:.5rem;min-width:18px}
+.opt-text{flex:1;text-align:left}
+.wrong-list{text-align:left;margin-bottom:1.25rem}
+.wrong-label{font-size:.7rem;color:#64748b;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:.5rem}
+.wrong-item{background:#1e293b;border-radius:.75rem;padding:.65rem .9rem;margin-bottom:.4rem;border-left:3px solid}
+.wrong-cat{font-size:.65rem;font-weight:700;margin-bottom:.15rem}
+.wrong-q{font-size:.8rem;color:#e2e8f0;margin-bottom:.25rem}
+.wrong-ans{font-size:.72rem}
+.score-big{font-size:3.5rem;font-weight:900;line-height:1}
+.score-pct{font-size:1.4rem;font-weight:700;margin:.2rem 0 .4rem}
+.score-badge{display:inline-block;border-radius:2rem;padding:.25rem 1rem;font-weight:700;font-size:.875rem;margin-bottom:.5rem}
+.rank-label{font-weight:700;font-size:.9rem;margin:.25rem 0 1rem}
+.lb-item{border-radius:.75rem;padding:.65rem 1rem;margin-bottom:.4rem;display:flex;align-items:center;gap:.75rem}
+.lb-medal{width:24px;text-align:center;font-weight:700}
+.lb-info{flex:1}
+.lb-row{display:flex;justify-content:space-between}
+.lb-bar-wrap{border-radius:1rem;height:3px;margin:.25rem 0;background:#0f172a}
+.lb-bar{height:100%;border-radius:1rem}
+.lb-sub{font-size:.63rem;color:#475569}
+</style>
+</head>
+<body>
+<div id="app"><div id="root"></div></div>
+<script>
+const questions=[
+  {id:1,type:"pg",soal:"Dalam penilaian dasar TKP, nilai empati dikaitkan dengan sikap seorang...",opsi:["A. Pejabat publik","B. ASN (Aparatur Sipil Negara)","C. Pengusaha","D. Konsultan"],jawaban:"B",kategori:"Penilaian Dasar"},
+  {id:2,type:"bs",soal:"Adaptif dalam TKP dikaitkan dengan sikap inisiatif.",jawaban:"Benar",kategori:"Penilaian Dasar"},
+  {id:3,type:"pg",soal:"Berikut ini yang merupakan penilaian dasar dalam TKP adalah...",opsi:["A. Empati, komunikasi efektif, dan adaptif","B. Keberanian, kejujuran, dan loyalitas","C. Disiplin, tanggung jawab, dan ketaatan","D. Kreativitas, inovasi, dan kemandirian"],jawaban:"A",kategori:"Penilaian Dasar"},
+  {id:4,type:"bs",soal:"Komunikasi efektif bukan termasuk penilaian dasar dalam TKP.",jawaban:"Salah",kategori:"Penilaian Dasar"},
+  {id:5,type:"pg",soal:"Trik utama dalam menjawab soal TKP adalah...",opsi:["A. Baca soal terlebih dahulu","B. Baca opsi terlebih dahulu","C. Langsung pilih jawaban A","D. Eliminasi semua jawaban"],jawaban:"B",kategori:"Trik Jawab Soal"},
+  {id:6,type:"pg",soal:"Soal TKP bertipe 'tidak tahu posisi' termasuk kategori...",opsi:["A. Tidak wajib baca soal","B. Wajib baca soal","C. Langsung eliminasi","D. Pilih jawaban tengah"],jawaban:"B",kategori:"Trik Jawab Soal"},
+  {id:7,type:"pg",soal:"Soal TKP bertipe 'tindakan nyata' termasuk kategori...",opsi:["A. Wajib baca soal","B. Tidak wajib baca soal","C. Eliminasi pra-syarat","D. Baca opsi saja"],jawaban:"B",kategori:"Trik Jawab Soal"},
+  {id:8,type:"bs",soal:"Jawaban terbaik untuk soal tindakan nyata adalah solusi jangka pendek.",jawaban:"Salah",kategori:"Trik Jawab Soal"},
+  {id:9,type:"pg",soal:"Jawaban tindakan nyata yang ideal dalam TKP bersifat...",opsi:["A. Sementara dan cepat","B. Solusi jangka panjang dan masalah selesai","C. Melibatkan pihak luar","D. Menghindari konflik"],jawaban:"B",kategori:"Trik Jawab Soal"},
+  {id:10,type:"pg",soal:"Kata indikator 'keraguan' yang sebaiknya dieliminasi dalam TKP adalah...",opsi:["A. 'segera' dan 'langsung'","B. 'akan' dan 'mencoba'","C. 'pasti' dan 'tentu'","D. 'aktif' dan 'proaktif'"],jawaban:"B",kategori:"Trik Jawab Soal"},
+  {id:11,type:"bs",soal:"Kata 'jika' dan 'namun' adalah indikasi pra-syarat yang sebaiknya dieliminasi.",jawaban:"Benar",kategori:"Trik Jawab Soal"},
+  {id:12,type:"pg",soal:"Soal TKP bertipe 'tidak tahu masalah' termasuk kategori...",opsi:["A. Tidak wajib baca soal","B. Wajib baca soal","C. Tindakan global","D. Eliminasi otomatis"],jawaban:"B",kategori:"Trik Jawab Soal"},
+  {id:13,type:"pg",soal:"Tindakan yang BOLEH dilakukan ASN menurut TKP adalah...",opsi:["A. Meminta","B. Menyuruh","C. Belajar","D. Mengabaikan"],jawaban:"C",kategori:"Boleh vs Tidak Boleh"},
+  {id:14,type:"pg",soal:"Berikut yang TIDAK BOLEH dilakukan ASN adalah...",opsi:["A. Mengajar","B. Menyajak","C. Menjadi pelopor","D. Mengabaikan tugas"],jawaban:"D",kategori:"Boleh vs Tidak Boleh"},
+  {id:15,type:"bs",soal:"ASN diperbolehkan menjadi kolaborator dalam lingkungan kerja.",jawaban:"Benar",kategori:"Boleh vs Tidak Boleh"},
+  {id:16,type:"bs",soal:"Menolak perintah atasan/prosedur adalah tindakan yang diperbolehkan bagi ASN.",jawaban:"Salah",kategori:"Boleh vs Tidak Boleh"},
+  {id:17,type:"pg",soal:"ASN yang menjadi 'pelopor' dalam lingkungan kerja termasuk tindakan...",opsi:["A. Tidak boleh","B. Boleh dan dianjurkan","C. Netral","D. Tergantung situasi"],jawaban:"B",kategori:"Boleh vs Tidak Boleh"},
+  {id:18,type:"bs",soal:"Menyajak rekan kerja untuk berkolaborasi adalah tindakan yang diperbolehkan.",jawaban:"Benar",kategori:"Boleh vs Tidak Boleh"},
+  {id:19,type:"pg",soal:"Tindakan yang BOLEH dilakukan ASN, KECUALI...",opsi:["A. Belajar hal baru","B. Mengajar rekan kerja","C. Menyuruh tanpa prosedur","D. Menjadi pelopor inovasi"],jawaban:"C",kategori:"Boleh vs Tidak Boleh"},
+  {id:20,type:"pg",soal:"Pelayanan dasar dalam rumus TKP terbagi menjadi...",opsi:["A. Formal dan informal","B. Umum dan pribadi","C. Langsung dan tidak langsung","D. Aktif dan pasif"],jawaban:"B",kategori:"Rumus & Prioritas"},
+  {id:21,type:"bs",soal:"Multitasking dalam TKP berarti menyelesaikan dua masalah sekaligus yang urgent/penting.",jawaban:"Benar",kategori:"Rumus & Prioritas"},
+  {id:22,type:"pg",soal:"Kemampuan prioritas dalam TKP berkaitan erat dengan...",opsi:["A. Menghindari masalah kompleks","B. Multitasking hal urgent dan penting","C. Menunda pekerjaan kurang penting","D. Meminta bantuan rekan kerja"],jawaban:"B",kategori:"Rumus & Prioritas"},
+  {id:23,type:"bs",soal:"Multitasking dalam TKP berarti menyelesaikan satu masalah pada satu waktu.",jawaban:"Salah",kategori:"Rumus & Prioritas"},
+  {id:24,type:"pg",soal:"Urutan hierarki dari atas ke bawah dalam TKP adalah...",opsi:["A. Karyawan - Manager - BOD","B. BOD - Manager - Karyawan","C. Manager - BOD - Karyawan","D. BOD - Karyawan - Manager"],jawaban:"B",kategori:"Hierarki & Pelaporan"},
+  {id:25,type:"bs",soal:"Masalah keuangan di tempat kerja wajib dilaporkan.",jawaban:"Benar",kategori:"Hierarki & Pelaporan"},
+  {id:26,type:"bs",soal:"Masalah keamanan di tempat kerja pasti harus dilaporkan.",jawaban:"Benar",kategori:"Hierarki & Pelaporan"},
+  {id:27,type:"pg",soal:"Masalah yang termasuk kategori 'pasti dilaporkan' adalah...",opsi:["A. Masalah personal dan R.Kerja","B. Keuangan dan keamanan","C. Konflik antar karyawan","D. Masalah teknis operasional"],jawaban:"B",kategori:"Hierarki & Pelaporan"},
+  {id:28,type:"pg",soal:"Sikap tepat ASN terhadap teknologi dalam TKP adalah...",opsi:["A. Menolak karena mengancam pekerjaan","B. Bersikap netral","C. Memandang positif karena memudahkan","D. Menghindari teknologi baru"],jawaban:"C",kategori:"Teknologi"},
+  {id:29,type:"bs",soal:"Teknologi dalam TKP dipandang sebagai sesuatu yang mempersulit pekerjaan ASN.",jawaban:"Salah",kategori:"Teknologi"},
+  {id:30,type:"pg",soal:"Fungsi utama teknologi menurut prinsip TKP adalah...",opsi:["A. Menggantikan peran ASN","B. Memudahkan dan mendukung pekerjaan","C. Memperumit prosedur birokrasi","D. Menciptakan ketergantungan"],jawaban:"B",kategori:"Teknologi"},
+];
+
+const catColors={"Penilaian Dasar":"#6366f1","Trik Jawab Soal":"#f59e0b","Boleh vs Tidak Boleh":"#ef4444","Rumus & Prioritas":"#10b981","Hierarki & Pelaporan":"#3b82f6","Teknologi":"#8b5cf6"};
+const TIMER=10;
+let state={page:"name",name:"",current:0,answers:{},timeLeft:TIMER,locked:false,myScore:0};
+let timerInterval=null;
+
+function getBoard(){try{const s=localStorage.getItem("tkp-lb");return s?JSON.parse(s):[]}catch{return[]}}
+function saveBoard(entry){try{const b=[...getBoard(),entry].sort((a,b)=>b.score-a.score).slice(0,30);localStorage.setItem("tkp-lb",JSON.stringify(b))}catch{}}
+
+function setState(patch){state={...state,...patch};render()}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    if(state.timeLeft<=1){
+      clearInterval(timerInterval);
+      setState({locked:true,timeLeft:0});
+      setTimeout(()=>goNext(),1500);
+    } else {
+      setState({timeLeft:state.timeLeft-1});
+    }
+  },1000);
+}
+
+function handleSelect(val){
+  if(state.locked)return;
+  clearInterval(timerInterval);
+  const answers={...state.answers,[questions[state.current].id]:val};
+  setState({locked:true,answers});
+  setTimeout(()=>goNext(),1500);
+}
+
+function goNext(){
+  const ans=state.answers;
+  if(state.current<questions.length-1){
+    setState({current:state.current+1,timeLeft:TIMER,locked:false});
+    startTimer();
+  } else {
+    const sc=questions.filter(q=>ans[q.id]===q.jawaban).length;
+    const entry={name:state.name,score:sc,total:questions.length,pct:Math.round(sc/questions.length*100),time:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})};
+    saveBoard(entry);
+    setState({myScore:sc,page:"result"});
+  }
+}
+
+function startQuiz(){
+  state={...state,page:"quiz",current:0,answers:{},timeLeft:TIMER,locked:false,myScore:0};
+  render();
+  startTimer();
+}
+
+function restart(){clearInterval(timerInterval);setState({page:"name",name:"",current:0,answers:{},timeLeft:TIMER,locked:false,myScore:0})}
+
+function tc(t){return t<=3?"#ef4444":t<=6?"#f59e0b":"#10b981"}
+
+function render(){
+  const root=document.getElementById("root");
+  const {page,name,current,answers,timeLeft,locked,myScore}=state;
+  const board=getBoard();
+
+  if(page==="name"){
+    root.innerHTML=`
+    <div class="card card-center">
+      <div style="font-size:3.5rem;margin-bottom:.5rem">📝</div>
+      <h1>Quiz TKP</h1>
+      <p class="sub">30 soal · 10 detik per soal · Ada ranking!</p>
+      <input id="nameInput" placeholder="Masukkan namamu..." value="${escHtml(name)}" />
+      <button class="btn btn-primary" id="btnStart" ${!name.trim()?"disabled":""}>Mulai Quiz 🚀</button>
+      ${board.length>0?`<button class="btn btn-secondary" onclick="setState({page:'board'})">🏆 Leaderboard (${board.length} pemain)</button>`:""}
+    </div>`;
+    document.getElementById("nameInput").addEventListener("input",e=>setState({name:e.target.value}));
+    document.getElementById("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&state.name.trim())startQuiz()});
+    const btn=document.getElementById("btnStart");
+    if(btn)btn.addEventListener("click",()=>{if(state.name.trim())startQuiz()});
+    return;
+  }
+
+  if(page==="quiz"){
+    const q=questions[current];
+    const cc=catColors[q.kategori]||"#6366f1";
+    const userAns=answers[q.id];
+    const isCorrect=locked&&userAns===q.jawaban;
+    const isTimeout=locked&&!userAns;
+    const timerC=tc(timeLeft);
+    let optionsHtml="";
+    if(q.type==="pg"){
+      q.opsi.forEach(opt=>{
+        const val=opt[0];
+        const sel=userAns===val;
+        const isRight=locked&&val===q.jawaban;
+        const isWrong=locked&&sel&&val!==q.jawaban;
+        const bc=isRight?"#10b981":isWrong?"#ef4444":sel?cc:"#334155";
+        const bg=isRight?"#10b98118":isWrong?"#ef444418":sel?cc+"18":"#1e293b";
+        const col=isRight?"#10b981":isWrong?"#ef4444":sel?cc:"#cbd5e1";
+        optionsHtml+=`<button class="opt-btn" onclick="handleSelect('${val}')" ${locked?"disabled":""} style="border-color:${bc};background:${bg};color:${col}">
+          <span class="opt-label">${val}.</span><span class="opt-text">${escHtml(opt.slice(3))}</span>${isRight?"<span>✓</span>":isWrong?"<span>✗</span>":""}
+        </button>`;
+      });
+    } else {
+      ["Benar","Salah"].forEach(opt=>{
+        const sel=userAns===opt;
+        const isRight=locked&&opt===q.jawaban;
+        const isWrong=locked&&sel&&opt!==q.jawaban;
+        const bc=isRight?"#10b981":isWrong?"#ef4444":sel?cc:"#334155";
+        const bg=isRight?"#10b98118":isWrong?"#ef444418":sel?cc+"18":"#1e293b";
+        const col=isRight?"#10b981":isWrong?"#ef4444":sel?cc:"#cbd5e1";
+        optionsHtml+=`<button class="opt-btn" onclick="handleSelect('${opt}')" ${locked?"disabled":""} style="border-color:${bc};background:${bg};color:${col};justify-content:center;font-weight:700;font-size:1rem">
+          ${opt==="Benar"?"✅ Benar":"❌ Salah"}${isRight?" ✓":isWrong?" ✗":""}
+        </button>`;
+      });
+    }
+    const feedbackBg=isCorrect?"#10b98118":isTimeout?"#94a3b818":"#ef444418";
+    const feedbackBorder=isCorrect?"#10b981":isTimeout?"#64748b":"#ef4444";
+    const feedbackCol=isCorrect?"#10b981":isTimeout?"#94a3b8":"#ef4444";
+    const feedbackMsg=isCorrect?"✅ Benar!":isTimeout?`⏰ Waktu habis! Jawaban: ${q.jawaban}`:`❌ Salah! Jawaban benar: ${q.jawaban}`;
+    root.innerHTML=`
+    <div class="card">
+      <div class="topbar">
+        <span style="color:#64748b;font-size:.82rem;font-weight:600">👤 ${escHtml(name)}</span>
+        <div class="timer-ring" style="border-color:${timerC};color:${timerC}">${timeLeft}</div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${timeLeft/TIMER*100}%;background:${timerC}"></div></div>
+      <div class="prog-label"><span>Soal ${current+1} / ${questions.length}</span><span>${Math.round((current+1)/questions.length*100)}%</span></div>
+      <div class="badge" style="background:${cc}22;color:${cc}">${q.kategori}</div>
+      <div class="question"><span style="color:${cc};font-weight:800">${q.id}. </span>${escHtml(q.soal)}</div>
+      ${locked?`<div class="feedback" style="background:${feedbackBg};border:1px solid ${feedbackBorder};color:${feedbackCol}">${feedbackMsg}</div>`:""}
+      <div class="options">${optionsHtml}</div>
+    </div>`;
+    return;
+  }
+
+  if(page==="result"){
+    const pct=Math.round(myScore/questions.length*100);
+    const bc=pct>=85?"#10b981":pct>=70?"#f59e0b":"#ef4444";
+    const label=pct>=85?"Lulus! 🏆":pct>=70?"Cukup Baik 👍":"Belajar Lagi 📚";
+    const rank=board.findIndex(e=>e.name===name&&e.score===myScore)+1;
+    const wrong=questions.filter(q=>answers[q.id]!==q.jawaban);
+    let wrongHtml="";
+    wrong.forEach(q=>{
+      const cc=catColors[q.kategori];
+      wrongHtml+=`<div class="wrong-item" style="border-color:${cc}">
+        <div class="wrong-cat" style="color:${cc}">Soal ${q.id} · ${q.kategori}</div>
+        <div class="wrong-q">${escHtml(q.soal)}</div>
+        <span class="wrong-ans" style="color:#ef4444">Jawabanmu: ${escHtml(answers[q.id]||"⏰ timeout")}</span>
+        <span class="wrong-ans" style="color:#334155"> | </span>
+        <span class="wrong-ans" style="color:#10b981">Benar: ${q.jawaban}</span>
+      </div>`;
+    });
+    root.innerHTML=`
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.5rem">🎯</div>
+      <h2>Hasil Quiz</h2>
+      <div style="color:#64748b;font-size:.82rem;margin-bottom:.75rem">${escHtml(name)}</div>
+      <div class="score-big" style="color:${bc}">${myScore}<span style="font-size:1.1rem;color:#475569">/${questions.length}</span></div>
+      <div class="score-pct" style="color:${bc}">${pct}%</div>
+      <div class="score-badge" style="background:${bc}22;color:${bc}">${label}</div>
+      ${rank>0?`<div class="rank-label" style="color:#f59e0b">🏅 Rank #${rank} dari ${board.length} pemain</div>`:""}
+      ${wrong.length>0?`<div class="wrong-list"><div class="wrong-label">❌ Soal Salah (${wrong.length})</div>${wrongHtml}</div>`:""}
+      <div class="row">
+        <button class="btn btn-secondary" onclick="setState({page:'board'})">🏆 Leaderboard</button>
+        <button class="btn btn-primary" onclick="restart()">🔁 Main Lagi</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  if(page==="board"){
+    let items="";
+    board.forEach((e,i)=>{
+      const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":`${i+1}`;
+      const bc=e.pct>=85?"#10b981":e.pct>=70?"#f59e0b":"#ef4444";
+      items+=`<div class="lb-item" style="background:${i<3?"#1e293b":"#0f172a"};border:1px solid ${i<3?"#334155":"#1e293b"}">
+        <div class="lb-medal" style="font-size:${i<3?"1.25rem":".78rem"}">${medal}</div>
+        <div class="lb-info">
+          <div class="lb-row">
+            <span style="color:#f8fafc;font-weight:700;font-size:.875rem">${escHtml(e.name)}</span>
+            <span style="color:${bc};font-weight:800;font-size:.875rem">${e.score}/${e.total}</span>
+          </div>
+          <div class="lb-bar-wrap"><div class="lb-bar" style="width:${e.pct}%;background:${bc}"></div></div>
+          <div class="lb-sub">${e.pct}% · ${e.time}</div>
+        </div>
+      </div>`;
+    });
+    root.innerHTML=`
+    <div class="card">
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <div style="font-size:2.5rem">🏆</div>
+        <h2>Leaderboard</h2>
+        <div style="color:#64748b;font-size:.75rem">Quiz TKP — Ranking Pemain</div>
+      </div>
+      ${board.length===0?'<div style="text-align:center;color:#475569;padding:2rem 0">Belum ada pemain</div>':items}
+      <div class="row" style="margin-top:1rem">
+        <button class="btn btn-secondary" onclick="setState({page:'name'})">← Kembali</button>
+        <button class="btn btn-primary" onclick="restart()">🚀 Main Lagi</button>
+      </div>
+    </div>`;
+    return;
+  }
+}
+
+function escHtml(s){
+  if(!s)return"";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+render();
+</script>
+</body>
+</html>
